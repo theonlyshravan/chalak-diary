@@ -7,6 +7,7 @@ These rules apply to every AI agent working in this repo: Claude Code, Codex, An
 1. Read docs/PRD.md and docs/SCOPE.md.
 2. Search Mem0 for prior decisions on the task. Use the project name "chalak-diary" as the identifier.
 3. Check `git status` and `git log -5`. Don't overwrite another agent's uncommitted work.
+4. For UI work, also read docs/UI_UX_DESIGN.md.
 
 ## Working rules
 
@@ -16,6 +17,8 @@ These rules apply to every AI agent working in this repo: Claude Code, Codex, An
 - Every change to parsing or totals needs a unit test.
 - Voice output must always read back before saving. Never save an entry without a Yes.
 - Never guess an amount. If it's unclear, ask.
+- Only Shravan merges to main. Agents push to their own feat/ or docs/ branch.
+- Stay inside D:\chalak-diary. Don't write to any other folder.
 
 ## Secrets and data
 
