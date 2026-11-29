@@ -33,3 +33,9 @@ These rules apply to every AI agent working in this repo: Claude Code, Codex, An
 - `npm test` passes.
 - `docker compose up` shows the main screen with no `.env` file.
 - The six MVP voice commands work by text input in tests.
+
+## Team coordination
+
+- The status board is docs/STATUS.md. Read it before you start and update it when you finish.
+- Owned paths for each agent are in docs/AGENT_BRIEFS.md. Don't edit files outside your paths. Log requests in STATUS.md instead.
+- Decisions go in docs/DECISIONS.md and a short copy goes to Mem0.
