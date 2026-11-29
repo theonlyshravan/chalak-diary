@@ -19,7 +19,7 @@ Update your row before you start a task and again when you finish. Keep each ent
 | ID | Task | Owner | Branch | Status | Started | Done when |
 |---|---|---|---|---|---|---|
 | T1 | Scaffold app, command parser, ledger, totals, unit tests | Claude Code | feat/core | TODO | | `npm test` passes on feat/core |
-| T2 | Interface contract: types and function signatures | Claude Code | feat/core | TODO | | `src/ledger/types.ts` and `src/parser/index.ts` pushed to feat/core |
+| T2 | Interface contract: types and function signatures | Claude Code | feat/core | IN PROGRESS | 2026-11-30 10:00 | | `src/ledger/types.ts` and `src/parser/index.ts` pushed to feat/core |
 | T3 | Mobile UI: Home with mic, confirm sheet, Totals, Entries, text fallback, Settings | Hermes | feat/ui | BLOCKED on T2 merge | | Screens match docs/UI_UX_DESIGN.md and run in a phone-sized browser with the real logic |
 | T4 | Docker, compose file, `.env.example`, secrets scan, README, E2E text-path tests | Codex app | feat/infra-qa | BLOCKED on T1 merge | | `docker compose up` shows main screen on a clean clone with no .env |
 | T5 | Pitch deck text, demo script, README review | Hermes | docs/pitch | TODO | | Deck text and demo script are in pitch/ and demo/ |
