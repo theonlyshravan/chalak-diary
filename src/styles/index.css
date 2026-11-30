@@ -1,0 +1,5 @@
+@import './tokens.css';
+@import './global.css';
+
+/* Noto Sans font - will be loaded from Google Fonts in index.html */
+/* Using system font stack as fallback for offline */

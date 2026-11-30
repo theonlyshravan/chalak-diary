@@ -2,52 +2,6 @@ import type { VoiceService, VoiceEvents, VoiceState } from './types';
 
 export type { VoiceService, VoiceEvents, VoiceState };
 
-interface SpeechRecognitionStatic {
-  new(): SpeechRecognition;
-}
-
-interface SpeechRecognition extends EventTarget {
-  continuous: boolean;
-  interimResults: boolean;
-  maxAlternatives: number;
-  lang: string;
-  start(): void;
-  stop(): void;
-  onstart: (() => void) | null;
-  onend: (() => void) | null;
-  onresult: ((event: SpeechRecognitionEvent) => void) | null;
-  onerror: ((event: SpeechRecognitionErrorEvent) => void) | null;
-}
-
-interface SpeechRecognitionEvent extends Event {
-  results: SpeechRecognitionResultList;
-}
-
-interface SpeechRecognitionResultList {
-  [index: number]: SpeechRecognitionResult;
-  length: number;
-}
-
-interface SpeechRecognitionResult {
-  [index: number]: SpeechRecognitionAlternative;
-  length: number;
-}
-
-interface SpeechRecognitionAlternative {
-  transcript: string;
-  confidence: number;
-}
-
-interface SpeechRecognitionErrorEvent extends Event {
-  error: string;
-  message: string;
-}
-
-interface WindowWithSpeech extends Window {
-  SpeechRecognition: SpeechRecognitionStatic;
-  webkitSpeechRecognition: SpeechRecognitionStatic;
-}
-
 const LANG_MAP: Record<string, string> = {
   hindi: 'hi-IN',
   english: 'en-IN',
@@ -70,8 +24,7 @@ export class WebSpeechService implements VoiceService {
   }
 
   private init(): void {
-    const win = window as unknown as WindowWithSpeech;
-    const SpeechRecognitionCtor = win.SpeechRecognition || win.webkitSpeechRecognition;
+    const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
 
     this.isSupported = !!SpeechRecognitionCtor && 'speechSynthesis' in window;
 
