@@ -429,6 +429,13 @@ body {
   cursor: not-allowed;
 }
 
+/* Ensure idle state keeps its color even when disabled */
+.mic-button.idle:disabled {
+  opacity: 1;
+  background-color: var(--khata);
+  box-shadow: 0 4px 16px rgba(11, 92, 78, 0.3);
+}
+
 .mic-button.idle {
   background-color: var(--khata);
   box-shadow: 0 4px 16px rgba(11, 92, 78, 0.3);
