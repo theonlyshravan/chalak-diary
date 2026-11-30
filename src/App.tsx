@@ -101,7 +101,7 @@ function App() {
   };
 
   return (
-    <div className="app-container" style={{ minHeight: '100vh' }}>
+    <div style={{ minHeight: '100vh' }}>
       {renderScreen()}
     </div>
   );

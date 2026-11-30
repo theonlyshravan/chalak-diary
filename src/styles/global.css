@@ -675,6 +675,7 @@ body {
   flex-direction: column;
   flex: 1;
   overflow-y: auto;
+  padding-bottom: calc(var(--touch-target) + var(--space-16) + env(safe-area-inset-bottom));
 }
 
 /* Dialog/Modal base */
