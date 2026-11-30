@@ -28,6 +28,7 @@ export function HomeScreen({ onNavigate, userName }: HomeScreenProps) {
   const [voiceSupported, setVoiceSupported] = useState(true);
   const [recognitionAttempts, setRecognitionAttempts] = useState(0);
   const [readAloudEnabled, setReadAloudEnabled] = useState(true);
+  const [voiceStarted, setVoiceStarted] = useState(false);
   const pendingCorrectionRef = useRef<number | null>(null);
 
   const voiceService = getVoiceService();
@@ -215,10 +216,11 @@ export function HomeScreen({ onNavigate, userName }: HomeScreenProps) {
   );
 
   const handleVoiceError = useCallback((error: string) => {
+    if (!voiceStarted) return; // Don't show errors before user tries voice
     setStatus('error');
     setLastSpoken(error);
     setRecognitionAttempts((prev) => prev + 1);
-  }, []);
+  }, [voiceStarted]);
 
   const handleVoiceEnd = useCallback(() => {
     if (status === 'listening') {
@@ -229,6 +231,7 @@ export function HomeScreen({ onNavigate, userName }: HomeScreenProps) {
   const startListening = useCallback(async () => {
     if (status !== 'idle') return;
 
+    setVoiceStarted(true);
     setStatus('listening');
     setLastSpoken('Bol rahe ho...');
     setRecognitionAttempts(0);
