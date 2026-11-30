@@ -1,10 +1,9 @@
 /**
- * Ledger function signatures
- * Mock implementations for T3 UI development
- * Real implementation comes in T1
+ * Ledger implementation for Chalak Diary
+ * Handles entry storage, totals calculation, and period filtering
  */
 
-import type { Entry, Totals, Period } from './types';
+import type { Entry, EntryType, Totals, Period } from './types';
 
 export interface LedgerRepository {
   add(entry: Omit<Entry, 'id' | 'created_at' | 'local_date'>): Promise<Entry>;
@@ -17,73 +16,166 @@ export interface LedgerRepository {
 }
 
 /**
+ * In-memory repository using localStorage
+ */
+export class LocalStorageRepository implements LedgerRepository {
+  private readonly STORAGE_KEY = 'chalak-diary-entries';
+
+  private getEntries(): Entry[] {
+    try {
+      const data = localStorage.getItem(this.STORAGE_KEY);
+      return data ? JSON.parse(data) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private saveEntries(entries: Entry[]): void {
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(entries));
+  }
+
+  async add(entry: Omit<Entry, 'id' | 'created_at' | 'local_date'>): Promise<Entry> {
+    const entries = this.getEntries();
+    const now = new Date();
+    const newEntry: Entry = {
+      ...entry,
+      id: generateEntryId(),
+      created_at: now.toISOString(),
+      local_date: getTodayLocal(),
+    };
+    entries.push(newEntry);
+    this.saveEntries(entries);
+    return newEntry;
+  }
+
+  async getAll(): Promise<Entry[]> {
+    return this.getEntries();
+  }
+
+  async getByDate(date: string): Promise<Entry[]> {
+    return this.getEntries().filter(e => e.local_date === date);
+  }
+
+  async getByPeriod(period: Period): Promise<Entry[]> {
+    return filterByPeriod(this.getEntries(), period);
+  }
+
+  async deleteLast(): Promise<Entry | null> {
+    const entries = this.getEntries();
+    if (entries.length === 0) return null;
+    const deleted = entries.pop()!;
+    this.saveEntries(entries);
+    return deleted;
+  }
+
+  async deleteById(id: string): Promise<Entry | null> {
+    const entries = this.getEntries();
+    const index = entries.findIndex(e => e.id === id);
+    if (index === -1) return null;
+    const deleted = entries.splice(index, 1)[0];
+    this.saveEntries(entries);
+    return deleted;
+  }
+
+  async clear(): Promise<void> {
+    this.saveEntries([]);
+  }
+}
+
+/**
  * Calculate totals for a list of entries
  * Earnings = trips + tips + cash
  * Net = earnings - fuel
  */
 export function calculateTotals(entries: Entry[]): Totals {
-  const trips = entries.filter(e => e.type === 'trip').reduce((sum, e) => sum + e.amount, 0);
-  const fuel = entries.filter(e => e.type === 'fuel').reduce((sum, e) => sum + e.amount, 0);
-  const tips = entries.filter(e => e.type === 'tip').reduce((sum, e) => sum + e.amount, 0);
-  const cash = entries.filter(e => e.type === 'cash').reduce((sum, e) => sum + e.amount, 0);
-  const earnings = trips + tips + cash;
-  const net = earnings - fuel;
-  
-  return {
-    trips,
-    fuel,
-    tips,
-    cash,
-    earnings,
-    net,
+  const totals: Totals = {
+    trips: 0,
+    fuel: 0,
+    tips: 0,
+    cash: 0,
+    earnings: 0,
+    net: 0,
     entries_count: entries.length,
   };
+
+  for (const entry of entries) {
+    switch (entry.type) {
+      case 'trip':
+        totals.trips += entry.amount;
+        break;
+      case 'fuel':
+        totals.fuel += entry.amount;
+        break;
+      case 'tip':
+        totals.tips += entry.amount;
+        break;
+      case 'cash':
+        totals.cash += entry.amount;
+        break;
+    }
+  }
+
+  totals.earnings = totals.trips + totals.tips + totals.cash;
+  totals.net = totals.earnings - totals.fuel;
+
+  return totals;
 }
 
 /**
  * Get totals for a specific period
  */
 export function getPeriodTotals(entries: Entry[], period: Period): Totals {
-  return calculateTotals(filterByPeriod(entries, period));
+  const filtered = filterByPeriod(entries, period);
+  return calculateTotals(filtered);
 }
 
 /**
  * Filter entries by period (today, week, month)
+ * Compares date strings to avoid timezone issues
  */
 export function filterByPeriod(entries: Entry[], period: Period): Entry[] {
-  const now = new Date();
-  const todayStr = now.toISOString().split('T')[0];
-  
+  const today = new Date();
+  const todayStr = getTodayLocal();
+
+  let startDate: Date;
+
   switch (period) {
     case 'today':
-      return entries.filter(e => e.local_date === todayStr);
-    case 'week': {
-      const weekAgo = new Date(now);
-      weekAgo.setDate(now.getDate() - 7);
-      const weekAgoStr = weekAgo.toISOString().split('T')[0];
-      return entries.filter(e => e.local_date >= weekAgoStr && e.local_date <= todayStr);
-    }
-    case 'month': {
-      const monthAgo = new Date(now);
-      monthAgo.setMonth(now.getMonth() - 1);
-      const monthAgoStr = monthAgo.toISOString().split('T')[0];
-      return entries.filter(e => e.local_date >= monthAgoStr && e.local_date <= todayStr);
-    }
-    default:
-      return entries;
+      startDate = new Date(today);
+      break;
+    case 'week':
+      startDate = new Date(today);
+      startDate.setDate(today.getDate() - today.getDay()); // Start of week (Sunday)
+      break;
+    case 'month':
+      startDate = new Date(today.getFullYear(), today.getMonth(), 1);
+      break;
   }
+
+  const startStr = startDate.toISOString().split('T')[0];
+
+  return entries.filter(entry => {
+    return entry.local_date >= startStr && entry.local_date <= todayStr;
+  });
 }
 
 /**
  * Get today's date in YYYY-MM-DD format (local)
  */
 export function getTodayLocal(): string {
-  return new Date().toISOString().split('T')[0];
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 /**
  * Generate a unique entry ID
  */
 export function generateEntryId(): string {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+  return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 }
+
+// Export singleton repository instance
+export const repository = new LocalStorageRepository();
