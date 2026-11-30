@@ -18,7 +18,7 @@ Update your row before you start a task and again when you finish. Keep each ent
 
 | ID | Task | Owner | Branch | Status | Started | Done when |
 |---|---|---|---|---|---|---|
-| T1 | Scaffold app, command parser, ledger, totals, unit tests | Claude Code | feat/core | DONE | 2026-11-30 10:45 | 2026-11-30 11:56 | `src/parser/index.ts`, `src/ledger/index.ts`, `tests/unit/parser.test.ts`, `tests/unit/ledger.test.ts`, `vitest.config.ts`; 75 tests pass |
+| T1 | Scaffold app, command parser, ledger, totals, unit tests | Claude Code | feat/core | DONE | 2026-11-30 10:45 | 2026-11-30 12:42 | `src/parser/index.ts`, `src/ledger/index.ts`, `tests/unit/parser.test.ts`, `tests/unit/ledger.test.ts`, `vitest.config.ts`, `package.json`; 75 tests pass, build passes |
 | T2 | Interface contract: types and function signatures | Claude Code | feat/core | DONE | 2026-11-30 10:00 | 2026-11-30 10:15 | `src/ledger/types.ts`, `src/parser/index.ts`, `src/ledger/index.ts` pushed to feat/core; Vite scaffold added |
 | T3 | Mobile UI: Home with mic, confirm sheet, Totals, Entries, text fallback, Settings | Hermes | feat/ui | IN PROGRESS | 2026-11-30 12:00 | Screens match docs/UI_UX_DESIGN.md and run in a phone-sized browser with the real logic |
 | T4 | Docker, compose file, `.env.example`, secrets scan, README, E2E text-path tests | Codex app | feat/infra-qa | BLOCKED on T1 merge | | `docker compose up` shows main screen on a clean clone with no .env |
