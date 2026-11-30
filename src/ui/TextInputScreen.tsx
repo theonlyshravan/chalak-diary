@@ -203,6 +203,9 @@ export function TextInputScreen({ onNavigate, initialText = '' }: TextInputScree
               fontSize: '20px',
               lineHeight: '28px',
               fontFamily: 'inherit',
+              color: 'var(--ink)',
+              backgroundColor: 'var(--paper)',
+              border: '2px solid var(--line)',
             }}
             value={text}
             onChange={(e) => {
